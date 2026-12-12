@@ -22,3 +22,47 @@ stages:
         steps:
           - script: echo "MizuEna..."
             displayName: 'MizuEna Step'
+  - stage: TerraformPlan
+    displayName: 'Terraform Plan'
+    jobs:
+      - job: Plan
+        steps:
+          - checkout: self
+          - task: TerraformInstaller@1 # Because there is no self-hosted agent (VM) here
+            displayName: 'Terraform Install'
+            inputs:
+              terraformVersion: 'latest'
+          - task: AzureCLI@2
+            displayName: 'Terraform Plan'
+            inputs:
+              azureSubscription: '${{ parameters.azureServiceConnection }}'
+              addSpnToEnvironment: true
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                cd infrastructure
+                terraform --version
+                terraform init
+                terraform plan
+  - stage: TerraformApply
+    displayName: 'Terraform Apply'
+    dependsOn: TerraformPlan
+    jobs:
+      - job: Apply
+        steps:
+          - checkout: self
+          - task: TerraformInstaller@1 # Because there is no self-hosted agent (VM) here
+            displayName: 'Terraform Install'
+            inputs:
+              terraformVersion: 'latest'          
+          - task: AzureCLI@2
+            displayName: 'Terraform Apply'
+            inputs:
+              azureSubscription: '${{ parameters.azureServiceConnection }}'
+              addSpnToEnvironment: true
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                cd infrastructure
+                terraform init
+                terraform apply -auto-approve                
