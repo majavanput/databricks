@@ -1,0 +1,24 @@
+resource "azurerm_storage_account" "storage_account" {
+  name                       = var.storage_account_name_terraform
+  resource_group_name        = var.resource_group_name
+  location                   = var.location
+  account_tier               = "Standard"
+  account_replication_type   = "LRS"
+  https_traffic_only_enabled = true
+  min_tls_version            = "TLS1_2"
+  shared_access_key_enabled  = false
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "azurerm_storage_container" "terraform_state" {
+  name                  = "tfstate"
+  storage_account_id    = azurerm_storage_account.storage_account.id
+  container_access_type = "private"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
