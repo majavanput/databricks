@@ -1,12 +1,13 @@
-resource "azurerm_resource_group" "databricks" {
-  name     = var.resource_group_name
-  location = var.location
+# The resource group is created by hand and kept permanently (the resource cleaner only
+# deletes the resources inside it), so Terraform only reads it instead of managing it.
+data "azurerm_resource_group" "databricks" {
+  name = var.resource_group_name
 }
 
 resource "azurerm_databricks_workspace" "databricks" {
   name                        = var.databricks_workspace_name
-  resource_group_name         = azurerm_resource_group.databricks.name
-  location                    = azurerm_resource_group.databricks.location
+  resource_group_name         = data.azurerm_resource_group.databricks.name
+  location                    = var.location
   managed_resource_group_name = var.databricks_managed_resource_group_name
 
   # The workspace itself is free: you only pay (DBUs + VMs) while compute is running.
