@@ -50,8 +50,8 @@ stages:
 
                 cd infrastructure
                 terraform --version
-                terraform init
-                terraform plan
+                terraform init -input=false
+                terraform plan -input=false
   - stage: TerraformApply
     displayName: 'Terraform Apply'
     dependsOn: TerraformPlan
@@ -77,5 +77,6 @@ stages:
                 export ARM_SUBSCRIPTION_ID=$(ARM_SUBSCRIPTION_ID)
 
                 cd infrastructure
-                terraform init
-                terraform apply -auto-approve                
+                terraform init -input=false
+                terraform apply -input=false -auto-approve
+                terraform output                
