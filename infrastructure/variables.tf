@@ -9,11 +9,16 @@ variable "subscription_id" {
 }
 
 variable "resource_group_name" {
-  description = "Name of the Azure resource group."
+  description = "Name of the Azure resource group for Databricks."
   type        = string
 }
 
-variable "storage_account_name_terraform" {
-  description = "Name of the Azure Storage Account for Terraform."
+variable "databricks_workspace_name" {
+  description = "Name of the Azure Databricks workspace."
+  type        = string
+}
+
+variable "databricks_managed_resource_group_name" {
+  description = "Name of the resource group that Azure Databricks creates and manages for the workspace."
   type        = string
 }
