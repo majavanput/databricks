@@ -79,4 +79,76 @@ stages:
                 cd infrastructure
                 terraform init -input=false
                 terraform apply -input=false -auto-approve
-                terraform output                
+                terraform output
+  # The notebooks are planned after the infrastructure apply, because the workspace must exist first.
+  - stage: NotebooksPlan
+    displayName: 'Notebooks Plan'
+    dependsOn: TerraformApply
+    jobs:
+      - job: Plan
+        steps:
+          - checkout: self
+          - task: TerraformInstaller@1
+            displayName: 'Terraform Install'
+            inputs:
+              terraformVersion: 'latest'
+          - task: UsePythonVersion@0
+            displayName: 'Python Install'
+            inputs:
+              versionSpec: '3.13'
+          - script: |
+              pip install -r workspace/requirements.txt
+              python workspace/render.py
+            displayName: 'Render Jinja2 Templates'
+          - task: AzureCLI@2
+            displayName: 'Notebooks Plan'
+            inputs:
+              azureSubscription: '${{ parameters.azureServiceConnection }}'
+              addSpnToEnvironment: true
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                export ARM_CLIENT_ID=$(ARM_CLIENT_ID)
+                export ARM_CLIENT_SECRET=$(ARM_CLIENT_SECRET)
+                export ARM_TENANT_ID=$(ARM_TENANT_ID)
+                export ARM_SUBSCRIPTION_ID=$(ARM_SUBSCRIPTION_ID)
+
+                cd workspace
+                terraform init -input=false
+                terraform plan -input=false
+  - stage: NotebooksApply
+    displayName: 'Notebooks Apply'
+    dependsOn: NotebooksPlan
+    jobs:
+      - job: Apply
+        steps:
+          - checkout: self
+          - task: TerraformInstaller@1
+            displayName: 'Terraform Install'
+            inputs:
+              terraformVersion: 'latest'
+          - task: UsePythonVersion@0
+            displayName: 'Python Install'
+            inputs:
+              versionSpec: '3.13'
+          - script: |
+              pip install -r workspace/requirements.txt
+              python workspace/render.py
+            displayName: 'Render Jinja2 Templates'
+          - task: AzureCLI@2
+            displayName: 'Notebooks Apply'
+            inputs:
+              azureSubscription: '${{ parameters.azureServiceConnection }}'
+              addSpnToEnvironment: true
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                export ARM_CLIENT_ID=$(ARM_CLIENT_ID)
+                export ARM_CLIENT_SECRET=$(ARM_CLIENT_SECRET)
+                export ARM_TENANT_ID=$(ARM_TENANT_ID)
+                export ARM_SUBSCRIPTION_ID=$(ARM_SUBSCRIPTION_ID)
+
+                cd workspace
+                terraform init -input=false
+                terraform apply -input=false -auto-approve
+                terraform output
