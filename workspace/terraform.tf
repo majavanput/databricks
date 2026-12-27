@@ -10,13 +10,13 @@ terraform {
     }
   }
 
-  # Separate state file from infrastructure/. The resource cleaner deletes the workspace, and
-  # this way the notebooks are planned after the workspace has been recreated.
+  # One state file per Databricks workspace: the provider refuses to read notebooks that belong to
+  # another workspace, and the resource cleaner makes the pipeline create a new one regularly.
+  # The pipeline therefore passes the key: terraform init -backend-config="key=..."
   backend "azurerm" {
     resource_group_name  = "Terraform"
     storage_account_name = "defaultterraformstorage"
     container_name       = "tfstate"
-    key                  = "databricks-workspace.tfstate"
     use_azuread_auth     = true
   }
 }

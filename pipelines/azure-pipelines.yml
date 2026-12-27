@@ -113,8 +113,14 @@ stages:
                 export ARM_TENANT_ID=$(ARM_TENANT_ID)
                 export ARM_SUBSCRIPTION_ID=$(ARM_SUBSCRIPTION_ID)
 
-                cd workspace
+                # Each workspace has its own state file, so look up which workspace is live
+                set -euo pipefail
+                cd infrastructure
                 terraform init -input=false
+                WORKSPACE_NUMBER=$(terraform output -raw databricks_workspace_number)
+
+                cd ../workspace
+                terraform init -input=false -backend-config="key=databricks-workspace-${WORKSPACE_NUMBER}.tfstate"
                 terraform plan -input=false
   - stage: NotebooksApply
     displayName: 'Notebooks Apply'
@@ -148,7 +154,13 @@ stages:
                 export ARM_TENANT_ID=$(ARM_TENANT_ID)
                 export ARM_SUBSCRIPTION_ID=$(ARM_SUBSCRIPTION_ID)
 
-                cd workspace
+                # Each workspace has its own state file, so look up which workspace is live
+                set -euo pipefail
+                cd infrastructure
                 terraform init -input=false
+                WORKSPACE_NUMBER=$(terraform output -raw databricks_workspace_number)
+
+                cd ../workspace
+                terraform init -input=false -backend-config="key=databricks-workspace-${WORKSPACE_NUMBER}.tfstate"
                 terraform apply -input=false -auto-approve
                 terraform output
