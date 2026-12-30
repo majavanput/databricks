@@ -194,6 +194,44 @@ display(gold_df)
 
 # COMMAND ----------
 
+# Create an empty Delta table with same schema as the original silver table and a bronze stream DataFrame
+silver_table_stream = f"{namespace}.silver_stream_events"
+spark.sql(f"CREATE TABLE IF NOT EXISTS {silver_table_stream} LIKE {silver_table}") # LIKE copies the table definition, not the rows
+bronze_df_stream = spark.readStream.table(bronze_table)
+
+# Define the batch processing function
+# batch_df: DataFrame representing the current micro-batch of data
+# batch_id: Unique identifier for the current micro-batch
+def process_batch(batch_df, batch_id):
+    if batch_df.isEmpty():
+        print(f"Batch {batch_id} is empty. Skipping.")
+        return
+
+    w = Window.partitionBy("event_id").orderBy(F.col("event_time").desc())
+
+    silver_df_batch = (
+        batch_df.dropna(subset=["event_id", "listener", "event_time"])
+        .withColumn("rank", F.row_number().over(w))
+        .filter("rank = 1")
+        .drop("rank")
+    )
+
+    silver_df_batch.write.format("delta").mode("append").saveAsTable(silver_table_stream)
+
+# Start the streaming query with foreachBatch
+query = (
+    bronze_df_stream.writeStream.foreachBatch(process_batch)
+    .option("checkpointLocation", f"{checkpoint_root}/bronze_to_silver")
+    .trigger(availableNow=True)
+    .start()
+)
+
+# Wait for the streaming query to finish
+query.awaitTermination()
+display(spark.table(silver_table_stream))
+
+# COMMAND ----------
+
 # MAGIC %md
 # MAGIC ## 5. Make the stream safe for repeated event IDs
 # MAGIC 
