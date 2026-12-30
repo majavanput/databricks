@@ -59,8 +59,8 @@ def make_events(rows):
 
 # COMMAND ----------
 
-# MAGIC %md`
-# MAGIC ```python`
+# MAGIC %md
+# MAGIC ```python
 # MAGIC make_events(batch_1).write.format("delta").saveAsTable(bronze_table)
 # MAGIC
 # MAGIC display(spark.table(bronze_table))
@@ -150,7 +150,9 @@ def make_events(rows):
 # MAGIC  1. Change your batch function to **merge** valid, per-batch-deduplicated rows into `silver_stream_events` on `event_id`, inserting only IDs not already present.
 # MAGIC  2. Append `batch_2` to bronze **once**:
 # MAGIC 
+# MAGIC    ```python
 # MAGIC    make_events(batch_2).write.mode("append").saveAsTable(bronze_table)
+# MAGIC    ```
 # MAGIC 
 # MAGIC  3. Run the stream again with the **same checkpoint**.
 # MAGIC  4. Run it a third time without adding data.
