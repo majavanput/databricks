@@ -15,8 +15,8 @@
 # COMMAND ----------
 
 from databricks.sdk.runtime import display, spark
-from pyspark.sql import functions as F
 from pyspark.sql import Window
+from pyspark.sql import functions as F
 
 catalog = spark.catalog.currentCatalog()  # The catalog currently in use in this session.
 schema = "music_practice"
