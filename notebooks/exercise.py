@@ -16,6 +16,7 @@
 
 from databricks.sdk.runtime import display, spark
 from pyspark.sql import functions as F
+from pyspark.sql import Window
 
 catalog = spark.catalog.currentCatalog()  # The catalog currently in use in this session.
 schema = "music_practice"
@@ -114,6 +115,27 @@ display(bronze_df.groupBy("event_id").count())
 # MAGIC **Check:** Silver has **4 events**: `e1`–`e4`. There is **1 invalid source row**.
 # MAGIC
 # MAGIC **Think about:** `dropDuplicates(["event_id"])` is sufficient for these identical duplicates. What rule would you need if two rows with the same ID contained different values?
+
+# COMMAND ----------
+
+w = Window.partitionBy("event_id").orderBy(F.col("event_time").desc())
+
+bronze_df = spark.table(bronze_table)
+silver_df = (
+    bronze_df
+    .dropna(subset=["event_id", "listener", "event_time"])
+    .withColumn("rank", F.row_number().over(w))
+    .filter("rank = 1")
+    .drop("rank")
+
+)
+
+invalid_rows = bronze_df.exceptAll(silver_df)
+display(invalid_rows)
+
+silver_table = f"{namespace}.silver_events"
+silver_df.write.format("delta").mode("overwrite").saveAsTable(silver_table)
+display(silver_df)
 
 # COMMAND ----------
 
