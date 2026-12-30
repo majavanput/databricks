@@ -1,3 +1,4 @@
+# Azure Pipelines configuration for Databricks project
 name: 'Databricks Pipeline $(Date:yyyyMMdd-HHmm)'
 
 trigger:
@@ -6,15 +7,15 @@ trigger:
       - main
 
 parameters:
-- name: azureServiceConnection
-  type: string
-  default: 'service-connection'
+  - name: azureServiceConnection
+    type: string
+    default: 'service-connection'
 
 pool:
   vmImage: 'ubuntu-latest'
 
-variables: 
-  - group: TerraformPipeline  
+variables:
+  - group: TerraformPipeline
 
 stages:
   - stage: MizuEna
@@ -31,7 +32,7 @@ stages:
       - job: Plan
         steps:
           - checkout: self
-          - task: TerraformInstaller@1 # Because there is no self-hosted agent (VM) here
+          - task: TerraformInstaller@1  # Because there is no self-hosted agent (VM) here
             displayName: 'Terraform Install'
             inputs:
               terraformVersion: 'latest'
@@ -59,10 +60,10 @@ stages:
       - job: Apply
         steps:
           - checkout: self
-          - task: TerraformInstaller@1 # Because there is no self-hosted agent (VM) here
+          - task: TerraformInstaller@1  # Because there is no self-hosted agent (VM) here
             displayName: 'Terraform Install'
             inputs:
-              terraformVersion: 'latest'          
+              terraformVersion: 'latest'
           - task: AzureCLI@2
             displayName: 'Terraform Apply'
             inputs:

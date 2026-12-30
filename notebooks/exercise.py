@@ -14,6 +14,7 @@
 
 # COMMAND ----------
 
+from databricks.sdk.runtime import display, spark
 from pyspark.sql import functions as F
 
 catalog = "YOUR_CATALOG"  # Example: "workspace"

@@ -12,7 +12,8 @@
 
 # COMMAND ----------
 
-from pyspark.sql import functions as F
+from databricks.sdk.runtime import display, spark
+from pyspark.sql import functions as F  # noqa: F401
 
 schema = """player string, song string, unit_code string, difficulty string,
             perfect int, great int, good int, bad int, miss int"""
@@ -42,11 +43,14 @@ display(bronze)
 
 # COMMAND ----------
 
-cleaned = bronze.withColumns({
-    c: ___
-    for c, t in bronze.dtypes if ___
-})
-display(cleaned)
+# MAGIC %md
+# MAGIC ```python
+# MAGIC cleaned = bronze.withColumns({
+# MAGIC     c: ___
+# MAGIC     for c, t in bronze.dtypes if ___
+# MAGIC })
+# MAGIC display(cleaned)
+# MAGIC ```
 
 # COMMAND ----------
 
@@ -56,13 +60,16 @@ display(cleaned)
 
 # COMMAND ----------
 
-judgements = ["perfect", "great", "good", "bad", "miss"]
-
-filled = cleaned.withColumns({
-    ___: ___
-    for c in judgements
-})
-display(filled)
+# MAGIC %md
+# MAGIC ```python
+# MAGIC judgements = ["perfect", "great", "good", "bad", "miss"]
+# MAGIC
+# MAGIC filled = cleaned.withColumns({
+# MAGIC     ___: ___
+# MAGIC     for c in judgements
+# MAGIC })
+# MAGIC display(filled)
+# MAGIC ```
 
 # COMMAND ----------
 
@@ -74,20 +81,23 @@ display(filled)
 
 # COMMAND ----------
 
-# sum() starts at 0 and adds up the columns: 0 + perfect + great + ...
-total = sum(F.col(c) for c in judgements)
-
-silver = (
-    filled
-    .withColumn("total", ___)
-    .withColumns({
-        f"pct_{c}": F.round(___, 1)
-        for c in judgements
-    })
-    # Full combo: no good, bad or miss
-    .withColumn("full_combo", ___)
-)
-display(silver)
+# MAGIC %md
+# MAGIC ```python
+# MAGIC # sum() starts at 0 and adds up the columns: 0 + perfect + great + ...
+# MAGIC total = sum(F.col(c) for c in judgements)
+# MAGIC
+# MAGIC silver = (
+# MAGIC     filled
+# MAGIC     .withColumn("total", ___)
+# MAGIC     .withColumns({
+# MAGIC         f"pct_{c}": F.round(___, 1)
+# MAGIC         for c in judgements
+# MAGIC     })
+# MAGIC     # Full combo: no good, bad or miss
+# MAGIC     .withColumn("full_combo", ___)
+# MAGIC )
+# MAGIC display(silver)
+# MAGIC ```
 
 # COMMAND ----------
 
@@ -98,15 +108,21 @@ display(silver)
 
 # COMMAND ----------
 
-slow = silver
-for i in range(100):
-    slow = slow.withColumn(f"bonus_{i}", F.col("perfect") + i)
-slow.explain(True)
+# MAGIC %md
+# MAGIC ```python
+# MAGIC slow = silver
+# MAGIC for i in range(100):
+# MAGIC     slow = slow.withColumn(f"bonus_{i}", F.col("perfect") + i)
+# MAGIC slow.explain(True)
+# MAGIC ```
 
 # COMMAND ----------
 
-fast = silver.withColumns({f"bonus_{i}": F.col("perfect") + i for i in range(100)})
-fast.explain(True)
+# MAGIC %md
+# MAGIC ```python
+# MAGIC fast = silver.withColumns({f"bonus_{i}": F.col("perfect") + i for i in range(100)})
+# MAGIC fast.explain(True)
+# MAGIC ```
 
 # COMMAND ----------
 
@@ -117,17 +133,20 @@ fast.explain(True)
 
 # COMMAND ----------
 
-units = spark.createDataFrame([
-    ("LN", "Leo/need"),
-    ("MMJ", "MORE MORE JUMP!"),
-    ("VBS", "Vivid BAD SQUAD"),
-    ("WxS", "Wonderlands x Showtime"),
-    ("N25", "25-ji, Nightcord de."),
-], "unit_code string, unit string")
-
-with_unit = silver.join(___, on="unit_code", how="left")
-with_unit.write.mode("overwrite").saveAsTable("pjsk_silver")
-display(spark.table("pjsk_silver"))
+# MAGIC %md
+# MAGIC ```python
+# MAGIC units = spark.createDataFrame([
+# MAGIC     ("LN", "Leo/need"),
+# MAGIC     ("MMJ", "MORE MORE JUMP!"),
+# MAGIC     ("VBS", "Vivid BAD SQUAD"),
+# MAGIC     ("WxS", "Wonderlands x Showtime"),
+# MAGIC     ("N25", "25-ji, Nightcord de."),
+# MAGIC ], "unit_code string, unit string")
+# MAGIC
+# MAGIC with_unit = silver.join(___, on="unit_code", how="left")
+# MAGIC with_unit.write.mode("overwrite").saveAsTable("pjsk_silver")
+# MAGIC display(spark.table("pjsk_silver"))
+# MAGIC ```
 
 # COMMAND ----------
 
