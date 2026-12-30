@@ -57,13 +57,15 @@ def make_events(rows):
 # MAGIC %md
 # MAGIC Run this initial write only once.
 # MAGIC
-# MAGIC ```python
-# MAGIC make_events(batch_1).write.format("delta").saveAsTable(bronze_table)
-# MAGIC
-# MAGIC display(spark.table(bronze_table))
-# MAGIC ```
 # MAGIC
 # MAGIC Keep `batch_2` for exercise 5. Don’t rerun the initial write: the table already exists after the first run.
+
+# COMMAND ----------
+
+if not spark.catalog.tableExists(bronze_table):
+    make_events(batch_1).write.format("delta").saveAsTable(bronze_table)
+
+display(spark.table(bronze_table))
 
 # COMMAND ----------
 
