@@ -81,8 +81,8 @@ fixes. Don't edit anything.
 1. **TerraformPlan** and **TerraformApply**: create the workspace (`infrastructure/`).
 2. **NotebooksPlan** and **NotebooksApply**: render the template and deploy the notebooks (`workspace/`).
 
-The workspace Terraform also creates a single-node Python cluster using the smallest available
-general-purpose node type. It is shared with workspace users and auto-terminates after 10 minutes
+The workspace Terraform also creates a single-node Python cluster using an Azure
+`Standard_D4ds_v5` VM (4 vCPUs, 16 GiB RAM). It is shared with workspace users and auto-terminates after 10 minutes
 of inactivity. The cluster starts during deployment, so compute charges apply until it terminates;
 attach it from the notebook's compute selector after deployment.
 

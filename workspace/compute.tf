@@ -1,8 +1,3 @@
-data "databricks_node_type" "smallest_general_purpose" {
-  category   = "General Purpose"
-  local_disk = true
-}
-
 data "databricks_spark_version" "latest_lts" {
   long_term_support = true
 }
@@ -10,7 +5,7 @@ data "databricks_spark_version" "latest_lts" {
 resource "databricks_cluster" "general_compute" {
   cluster_name            = "Python General Compute"
   spark_version           = data.databricks_spark_version.latest_lts.id
-  node_type_id            = data.databricks_node_type.smallest_general_purpose.id
+  node_type_id            = "Standard_D4ds_v5"
   autotermination_minutes = 10
   data_security_mode      = "DATA_SECURITY_MODE_STANDARD"
   is_single_node          = true
