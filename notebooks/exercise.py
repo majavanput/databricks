@@ -10,14 +10,14 @@
 
 # MAGIC %md
 # MAGIC ## Setup: create your practice data
-# MAGIC Create a Python notebook. In Catalog Explorer, find a catalog where you can create a schema, then replace `YOUR_CATALOG` below.
+# MAGIC Create a Python notebook. The code below uses the catalog currently in use in your session, which is normally your workspace's default catalog.
 
 # COMMAND ----------
 
-from databricks.sdk.runtime import display, spark  # noqa: F401
+from databricks.sdk.runtime import display, spark
 from pyspark.sql import functions as F
 
-catalog = "YOUR_CATALOG"  # Example: "workspace"
+catalog = spark.catalog.currentCatalog()  # The catalog currently in use in this session.
 schema = "music_practice"
 namespace = f"`{catalog}`.`{schema}`"
 
@@ -56,19 +56,13 @@ def make_events(rows):
 
 # MAGIC %md
 # MAGIC Run this initial write only once.
-
-# COMMAND ----------
-
-# MAGIC %md
+# MAGIC
 # MAGIC ```python
 # MAGIC make_events(batch_1).write.format("delta").saveAsTable(bronze_table)
 # MAGIC
 # MAGIC display(spark.table(bronze_table))
 # MAGIC ```
-
-# COMMAND ----------
-
-# MAGIC %md
+# MAGIC
 # MAGIC Keep `batch_2` for exercise 5. Don’t rerun the initial write: the table already exists after the first run.
 
 # COMMAND ----------
@@ -85,6 +79,20 @@ def make_events(rows):
 # MAGIC **Check:** There are **6 rows**, including **1 missing ID** and **2 rows with ID `e2`**.
 # MAGIC - Raw events are ingested into bronze before downstream validation and transformation. [Medallion architecture docs](https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion)
 # MAGIC
+
+# COMMAND ----------
+
+# 1. Inspect the schema and display the events ordered by `event_time`
+bronze_table.printSchema()
+display(bronze_table.orderBy("event_time"))
+
+# 2. Count all rows, rows with a missing `event_id`, and occurrences of each event ID
+display(bronze_table.count())
+display(bronze_table.filter("event_id IS NULL").count())
+display(bronze_table.groupBy("event_id").count())
+
+# 3. Explain why keeping the duplicate and invalid row in bronze can be useful.
+# You have the original raw data. You can trace back issues and for auditing purposes, it is also useful.
 
 # COMMAND ----------
 
