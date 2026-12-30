@@ -84,14 +84,16 @@ display(spark.table(bronze_table))
 
 # COMMAND ----------
 
+bronze_df = spark.table(bronze_table)
+
 # 1. Inspect the schema and display the events ordered by `event_time`
-bronze_table.printSchema()
-display(bronze_table.orderBy("event_time"))
+bronze_df.printSchema()
+display(bronze_df.orderBy("event_time"))
 
 # 2. Count all rows, rows with a missing `event_id`, and occurrences of each event ID
-display(bronze_table.count())
-display(bronze_table.filter("event_id IS NULL").count())
-display(bronze_table.groupBy("event_id").count())
+display(bronze_df.count())
+display(bronze_df.filter("event_id IS NULL").count())
+display(bronze_df.groupBy("event_id").count())
 
 # 3. Explain why keeping the duplicate and invalid row in bronze can be useful.
 # You have the original raw data. You can trace back issues and for auditing purposes, it is also useful.
