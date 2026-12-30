@@ -14,7 +14,7 @@
 
 # COMMAND ----------
 
-from databricks.sdk.runtime import display, spark
+from databricks.sdk.runtime import display, spark  # noqa: F401
 from pyspark.sql import functions as F
 
 catalog = "YOUR_CATALOG"  # Example: "workspace"
@@ -59,9 +59,12 @@ def make_events(rows):
 
 # COMMAND ----------
 
-make_events(batch_1).write.format("delta").saveAsTable(bronze_table)
-
-display(spark.table(bronze_table))
+# MAGIC %md`
+# MAGIC ```python`
+# MAGIC make_events(batch_1).write.format("delta").saveAsTable(bronze_table)
+# MAGIC
+# MAGIC display(spark.table(bronze_table))
+# MAGIC ```
 
 # COMMAND ----------
 
