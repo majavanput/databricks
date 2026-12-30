@@ -62,6 +62,18 @@ ruff check notebooks
 yamllint -d "{extends: default, rules: {document-start: disable, line-length: disable, new-lines: disable}}" pipelines\azure-pipelines.yml
 ```
 
+### 6. Review the notebooks with AI chat
+
+The tools above only check Python and YAML. They can't see mistakes in the markdown cells, such as stray backticks or unclosed code blocks. Ask an AI chat to review the file, with the notebook open in the editor:
+
+```text
+Review <file>, a Databricks notebook, and tell me about any mistakes: errors,
+things that would break when I run it, and anything that would display wrong
+in Databricks (for example broken markdown, stray backticks, unclosed code
+blocks, or unfenced code). List the problems with line numbers and suggested
+fixes. Don't edit anything.
+```
+
 ## Pipeline
 
 [`pipelines/azure-pipelines.yml`](pipelines/azure-pipelines.yml) runs these stages in order:
