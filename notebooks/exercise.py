@@ -118,8 +118,10 @@ display(bronze_df.groupBy("event_id").count())
 
 # COMMAND ----------
 
+# Set up a window to rank events by event_time within each event_id
 w = Window.partitionBy("event_id").orderBy(F.col("event_time").desc())
 
+# Apply the transformations to create the silver DataFrame
 bronze_df = spark.table(bronze_table)
 silver_df = (
     bronze_df
@@ -130,9 +132,11 @@ silver_df = (
 
 )
 
+# Show invalid rows for inspection
 invalid_rows = bronze_df.exceptAll(silver_df)
 display(invalid_rows)
 
+# Save the silver DataFrame as a Delta table
 silver_table = f"{namespace}.silver_events"
 silver_df.write.format("delta").mode("overwrite").saveAsTable(silver_table)
 display(silver_df)
@@ -151,6 +155,20 @@ display(silver_df)
 # MAGIC **Check:** Ena has **2 plays and 1 pause**; Mizuki has **1 play**.
 # MAGIC
 # MAGIC **Think about:** Why is a summary useful to an analyst, but not a replacement for the individual silver events?
+
+# COMMAND ----------
+
+# Apply aggregation to create the gold DataFrame
+silver_df = spark.table(silver_table)
+gold_df = (
+    silver_df.groupBy("listener", "action")
+    .agg(F.count("*").alias("event_count"))
+)
+
+# Save the gold DataFrame as a Delta table
+gold_table = f"{namespace}.gold_listener_actions"
+gold_df.write.format("delta").mode("overwrite").saveAsTable(gold_table)
+display(gold_df)
 
 # COMMAND ----------
 
